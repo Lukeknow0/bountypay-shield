@@ -1,0 +1,38 @@
+# Architecture
+
+```mermaid
+flowchart LR
+  Contributor["Contributor"] --> UI["React Demo UI"]
+  Admin["Admin"] --> UI
+  UI --> API["Node.js API / Demo Relayer"]
+  API --> AI["Mock / LLM Review"]
+  API --> CLI["leo run CLI"]
+  CLI --> Leo["bountypay.aleo"]
+  API --> Store["JSON Demo Store"]
+  UI --> Verify["Public Verify Panel"]
+  Store --> Verify
+```
+
+## Components
+
+- `frontend/`: React UI for claim submission, AI review, approval, private receipt display, proof generation, and public verification.
+- `backend/`: Node.js API and demo relayer.
+- `leo_contract/`: Aleo Leo program.
+
+## Privacy Model
+
+- Admin sees contributor, PR, amount, and AI report.
+- Public sees only paid status, receipt commitment status, and disclosed proof status.
+- Contributor holds the private receipt record in demo JSON form.
+
+## Current Execution Mode
+
+The backend relayer calls `leo run` locally:
+
+```text
+payout_bounty -> private Receipt record
+prove_paid -> consumes Receipt and returns refreshed Receipt
+```
+
+This confirms record creation and record input handling. Testnet execution is intentionally separated as the next milestone.
+

@@ -1,0 +1,14 @@
+{
+  "name": "bountypay-shield",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "backend": "node backend/src/server.mjs",
+    "frontend": "npm --prefix frontend run dev -- --host 127.0.0.1",
+    "build": "npm --prefix frontend run build",
+    "verify": "node backend/src/smoke-test.mjs",
+    "leo:build": "leo build --path leo_contract"
+  }
+}

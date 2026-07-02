@@ -1,0 +1,9 @@
+{
+  "program": "bountypay.aleo",
+  "version": "0.1.0",
+  "description": "AI-assisted private bounty payout receipts on Aleo",
+  "license": "MIT",
+  "leo": "4.0.2",
+  "dependencies": null,
+  "dev_dependencies": null
+}
