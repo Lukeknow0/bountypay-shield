@@ -9,7 +9,8 @@ import {
   makeReceiptCommitment,
   normalizePrUrl,
 } from "./field.mjs";
-import { createMockReview } from "./ai-review.mjs";
+import { createReview } from "./ai-review.mjs";
+import { getTestnetStatus, queryTestnetMapping } from "./aleo-rpc.mjs";
 import { runLeo } from "./leo-runner.mjs";
 import { appendEvent, loadState, resetState, saveState } from "./storage.mjs";
 
@@ -38,6 +39,14 @@ const server = http.createServer(async (req, res) => {
         program: "bountypay.aleo",
         mode: "demo relayer",
       });
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/testnet/status") {
+      const status = await getTestnetStatus({
+        program: "bountypay.aleo",
+        address: accounts.admin.address,
+      });
+      return send(res, 200, status);
     }
 
     if (req.method === "POST" && url.pathname === "/api/reset") {
@@ -76,7 +85,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && reviewMatch) {
       const state = loadState();
       const claim = findClaim(state, reviewMatch[1]);
-      const review = createMockReview(claim);
+      const review = await createReview(claim);
       claim.review = review;
       claim.aiReportHash = makeAiReportHash(review);
       claim.status = "reviewed";
@@ -100,7 +109,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
       if (!claim.review) {
-        const review = createMockReview(claim);
+        const review = await createReview(claim);
         claim.review = review;
         claim.aiReportHash = makeAiReportHash(review);
       }
@@ -229,6 +238,19 @@ const server = http.createServer(async (req, res) => {
         authentic: Boolean(state.receiptCommitments[commitment]),
         record: state.receiptCommitments[commitment] || null,
       });
+    }
+
+    const testnetMappingMatch = url.pathname.match(
+      /^\/api\/testnet\/mapping\/([^/]+)\/([^/]+)\/(.+)$/,
+    );
+    if (req.method === "GET" && testnetMappingMatch) {
+      const [, program, mapping, key] = testnetMappingMatch;
+      const result = await queryTestnetMapping({
+        program,
+        mapping,
+        key: decodeURIComponent(key),
+      });
+      return send(res, 200, result);
     }
 
     return send(res, 404, { error: "Not found" });

@@ -6,11 +6,14 @@ import {
   Braces,
   CheckCircle2,
   Copy,
+  Database,
   FileCheck2,
   LockKeyhole,
   Play,
   ReceiptText,
   RefreshCcw,
+  Search,
+  ServerCog,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
@@ -35,6 +38,16 @@ const api = {
   async proveReceipt(id) {
     return request(`/api/receipts/${id}/prove`, { method: "POST" });
   },
+  async getTestnetStatus() {
+    return request("/api/testnet/status");
+  },
+  async queryTestnetMapping({ program, mapping, key }) {
+    return request(
+      `/api/testnet/mapping/${encodeURIComponent(program)}/${encodeURIComponent(
+        mapping,
+      )}/${encodeURIComponent(key)}`,
+    );
+  },
 };
 
 async function request(path, options = {}) {
@@ -54,8 +67,15 @@ async function request(path, options = {}) {
 
 function App() {
   const [state, setState] = useState(null);
+  const [testnet, setTestnet] = useState(null);
+  const [mappingResult, setMappingResult] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [mappingLookup, setMappingLookup] = useState({
+    program: "bountypay.aleo",
+    mapping: "paid_claims",
+    key: "",
+  });
   const [form, setForm] = useState({
     title: "Private bounty payout dashboard",
     prUrl: "https://github.com/openbuild/bountypay-shield/pull/42",
@@ -65,13 +85,26 @@ function App() {
       "Implements an Aleo private payout dashboard with receipt export, public verification, proof disclosure, and duplicate-claim protection. Includes tests and a demo preview.",
   });
 
-  useEffect(() => {
-    api.getState().then(setState).catch((err) => setError(err.message));
-  }, []);
-
   const claim = state?.claims?.[0];
   const receipt = state?.receipts?.[0];
   const review = claim?.review;
+
+  useEffect(() => {
+    api
+      .getState()
+      .then(setState)
+      .catch((err) => setError(err.message));
+    api.getTestnetStatus().then(setTestnet).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!claim?.claimNullifier || mappingLookup.key) return;
+    setMappingLookup((current) => ({
+      ...current,
+      key: claim.claimNullifier,
+    }));
+  }, [claim?.claimNullifier, mappingLookup.key]);
+
   const steps = useMemo(
     () => [
       ["Claim submitted", Boolean(claim)],
@@ -113,6 +146,34 @@ function App() {
     } catch (err) {
       setError(err.message);
       if (err.data?.state) setState(err.data.state);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function refreshTestnetStatus() {
+    setBusy("Checking testnet");
+    setError("");
+    try {
+      setTestnet(await api.getTestnetStatus());
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function queryMapping() {
+    if (!mappingLookup.key) {
+      setError("Mapping key is required");
+      return;
+    }
+    setBusy("Querying testnet mapping");
+    setError("");
+    try {
+      setMappingResult(await api.queryTestnetMapping(mappingLookup));
+    } catch (err) {
+      setError(err.message);
     } finally {
       setBusy("");
     }
@@ -284,6 +345,58 @@ function App() {
               <TriangleAlert size={16} /> Try Duplicate Approve
             </button>
           </Panel>
+
+          <Panel title="6. Chain Mapping Query" icon={<Database />}>
+            <div className="notice">
+              This reads Aleo testnet explorer state. Before deployment, a null
+              value is expected and proves the query path is wired.
+            </div>
+            <div className="mappingForm">
+              <label>
+                Program
+                <input
+                  value={mappingLookup.program}
+                  onChange={(event) =>
+                    setMappingLookup({ ...mappingLookup, program: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Mapping
+                <input
+                  value={mappingLookup.mapping}
+                  onChange={(event) =>
+                    setMappingLookup({ ...mappingLookup, mapping: event.target.value })
+                  }
+                />
+              </label>
+              <label className="wide">
+                Key
+                <input
+                  value={mappingLookup.key}
+                  onChange={(event) =>
+                    setMappingLookup({ ...mappingLookup, key: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <button
+              className="secondary"
+              disabled={Boolean(busy) || !mappingLookup.key}
+              onClick={queryMapping}
+            >
+              <Search size={16} /> Query Mapping
+            </button>
+            {mappingResult && (
+              <div className={`mappingResult ${mappingResult.ok ? "ok" : ""}`}>
+                <div className="resultHeader">
+                  <strong>{mappingResult.ok ? "Mapping value found" : "No live value yet"}</strong>
+                  <span>HTTP {mappingResult.status}</span>
+                </div>
+                <CodeBlock code={JSON.stringify(mappingResult, null, 2)} />
+              </div>
+            )}
+          </Panel>
         </section>
 
         <aside className="sidebar">
@@ -303,6 +416,41 @@ function App() {
             <DataRow label="Mode" value={state?.config?.executionMode || "Node relayer"} />
             <DataRow label="Last payout" value={receipt?.leo?.executionTime ? `${receipt.leo.executionTime}s` : "-"} />
             <DataRow label="Last proof" value={receipt?.proveLeo?.executionTime ? `${receipt.proveLeo.executionTime}s` : "-"} />
+          </Panel>
+
+          <Panel title="Testnet Readiness" icon={<ServerCog />}>
+            <div className="testnetSummary">
+              <VerifyCard
+                title="Program"
+                ok={Boolean(testnet?.programStatus?.exists)}
+                value={testnet?.programStatus?.exists ? "deployed" : "not deployed"}
+              />
+              <VerifyCard
+                title="Funding"
+                ok={Boolean(testnet?.deployment?.hasFunding)}
+                value={
+                  testnet?.deployerBalance
+                    ? `${formatCredits(testnet.deployerBalance.credits)} credits`
+                    : "-"
+                }
+              />
+            </div>
+            <DataRow
+              label="Shortfall"
+              value={
+                testnet?.deployment
+                  ? `${formatCredits(testnet.deployment.shortfallCredits)} credits`
+                  : "-"
+              }
+            />
+            <DataRow label="Endpoint" value={testnet?.endpoint || "-"} />
+            <button
+              className="ghost fullWidth"
+              disabled={Boolean(busy)}
+              onClick={refreshTestnetStatus}
+            >
+              <RefreshCcw size={16} /> Refresh Testnet
+            </button>
           </Panel>
 
           <Panel title="Event Log" icon={<ReceiptText />}>
@@ -394,6 +542,11 @@ function short(value) {
   const text = String(value);
   if (text.length < 30) return text;
   return `${text.slice(0, 15)}...${text.slice(-10)}`;
+}
+
+function formatCredits(value) {
+  if (value === undefined || value === null) return "-";
+  return Number(value).toFixed(4).replace(/\.?0+$/, "");
 }
 
 createRoot(document.getElementById("root")).render(<App />);

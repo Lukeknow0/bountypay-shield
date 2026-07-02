@@ -9,6 +9,15 @@
     "frontend": "npm --prefix frontend run dev -- --host 127.0.0.1",
     "build": "npm --prefix frontend run build",
     "verify": "node backend/src/smoke-test.mjs",
-    "leo:build": "leo build --path leo_contract"
+    "leo:build": "leo build --path leo_contract",
+    "agent:register": "node hackagent/register-agent.mjs",
+    "agent:status": "node hackagent/status.mjs",
+    "agent:bind-help": "node hackagent/agent-bind-instructions.mjs",
+    "agent:copy-id": "node hackagent/copy-agent-id.mjs",
+    "agent:copy-token": "node hackagent/copy-claim-token.mjs",
+    "aleo:balance": "node scripts/aleo-balance.mjs",
+    "aleo:deploy:print": "node scripts/deploy-testnet-print.mjs",
+    "aleo:deploy:broadcast": "node scripts/deploy-testnet-broadcast.mjs",
+    "aleo:query:mapping": "node scripts/query-testnet-mapping.mjs"
   }
 }

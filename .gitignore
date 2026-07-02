@@ -5,3 +5,7 @@ backend/data/state.json
 backend/logs/*.json
 leo_contract/build/
 .env.local
+.env.local.*
+.playwright-cli/
+hackagent/agent-claim.json
+hackagent/agent-public.json

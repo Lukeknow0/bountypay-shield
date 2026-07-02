@@ -8,6 +8,10 @@ BountyPay Shield
 
 Payments
 
+## Repository
+
+https://github.com/Lukeknow0/bountypay-shield
+
 ## One-liner
 
 AI-assisted private bounty payout dApp on Aleo: private receipts by default, public verification when needed.
@@ -43,10 +47,27 @@ Aleo is the right fit because this workflow needs private records plus public ve
 - `leo run prove_paid` consumes the receipt and returns a refreshed receipt.
 - Duplicate claim approval is rejected in the demo state.
 - One-click full demo for recording.
+- Testnet readiness panel queries live explorer state.
+- Chain mapping query panel is wired for `paid_claims`, `receipt_commitments`, and `disclosed_proofs`.
+- Testnet deployment preflight completed; current blocker is deployer funding.
 
 ## Technical Boundary
 
 The current MVP is an Aleo-powered dApp with a demo-mode backend relayer. The Leo record creation and record-consuming proof flow are real local `leo run` executions. Testnet deployment and live on-chain mapping persistence are the next milestone.
+
+Current testnet preflight:
+
+- Program name `bountypay.aleo` appears available.
+- Deployer balance is `0` credits.
+- Estimated deploy fee is `13.324012` credits.
+- Funding target is at least `15` credits.
+
+Once funded, the final submission should add:
+
+- deployment transaction ID
+- payout transaction ID
+- proof transaction ID
+- explorer link or mapping query output
 
 ## Demo Flow
 
@@ -74,3 +95,6 @@ Open:
 http://127.0.0.1:5174
 ```
 
+## Final Submission Note
+
+Do not submit this draft as final until README, demo video, testnet evidence, and public project links are complete.

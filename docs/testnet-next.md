@@ -14,6 +14,16 @@ Deploy a minimal version of `bountypay.aleo` to Aleo testnet and show at least o
 4. Query public mapping status from Aleo RPC / explorer where supported.
 5. Keep the current local relayer as fallback for recording stability.
 
+Current preflight details are tracked in [testnet-status.md](./testnet-status.md).
+
+## Current Implementation Support
+
+- Backend endpoint: `GET /api/testnet/status`
+- Backend endpoint: `GET /api/testnet/mapping/:program/:mapping/:key`
+- Frontend panel: `Testnet Readiness`
+- Frontend panel: `Chain Mapping Query`
+- CLI: `npm run aleo:query:mapping -- bountypay.aleo paid_claims <claim_nullifier>`
+
 ## Fallback
 
 If deployment is blocked by faucet, RPC, or account funding, keep local `leo run` as the main demo and clearly label it:
@@ -21,4 +31,3 @@ If deployment is blocked by faucet, RPC, or account funding, keep local `leo run
 ```text
 Demo-mode relayer using real Leo record execution; testnet deployment pending.
 ```
-

@@ -166,6 +166,10 @@ button {
   font-weight: 800;
 }
 
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .primary {
   color: #ffffff;
   background: #2f6d2f;
@@ -184,6 +188,11 @@ button {
 .ghost {
   color: #1d2a18;
   background: #e8eee2;
+}
+
+.fullWidth {
+  width: 100%;
+  margin-top: 12px;
 }
 
 .status {
@@ -326,6 +335,59 @@ code {
   font-weight: 800;
 }
 
+.notice {
+  margin-bottom: 14px;
+  border: 1px solid #dce2d7;
+  border-radius: 8px;
+  padding: 12px 13px;
+  color: #465040;
+  background: #f7f9f4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mappingForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mappingResult {
+  margin-top: 14px;
+  border: 1px solid #e0ddd4;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fbfaf6;
+}
+
+.mappingResult.ok {
+  border-color: #bdd8b1;
+  background: #f2faee;
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: #30392d;
+}
+
+.resultHeader span {
+  color: #6c7568;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+}
+
+.testnetSummary {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
 .steps {
   display: grid;
   gap: 9px;
@@ -391,6 +453,10 @@ code {
   }
 
   .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mappingForm {
     grid-template-columns: 1fr;
   }
 

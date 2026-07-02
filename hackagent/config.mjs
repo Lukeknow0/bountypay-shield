@@ -4,6 +4,7 @@ import path from "node:path";
 export const EVENT_ID = "e7ad6199-0078-42ee-9846-b82c385e4c0e";
 export const PAYMENTS_TRACK_ID = "cmc32o6d4z";
 export const BASE_URL = "https://hackathon.xyz/api/v1";
+export const AGENT_BASE_URL = "https://hackathon.xyz/api/agent";
 
 export function loadEnv() {
   const envPath = path.resolve(".env.local");
@@ -47,3 +48,18 @@ export async function hackagentFetch(pathname, options = {}) {
   return data;
 }
 
+export async function publicAgentFetch(pathname, options = {}) {
+  const response = await fetch(`${AGENT_BASE_URL}${pathname}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) {
+    throw new Error(`${response.status} ${response.statusText}: ${text}`);
+  }
+  return data;
+}
